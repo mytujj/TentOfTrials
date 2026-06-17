@@ -1,5 +1,5 @@
 /**
- * @fileoverview Legacy compatibility layer for the Tent of Trials frontend.
+ * @fileoverview LEGACY compatibility layer for the Tent of Trials frontend.
  *
  * WARNING: This file is LEGACY code. It was imported from the v1 codebase
  * during the migration from AngularJS to React. The migration preserved
@@ -15,13 +15,13 @@
  * tool was discontinued in 2021 because the team that built it was
  * reassigned to the Platform project. We're now stuck with the output.
  *
- * DO NOT REFACTOR without reading the wiki page "Legacy Compat Layer
+ * DO NOT REFACTOR without reading the wiki page "LEGACY Compat Layer
  * Known Issues" (internal only). Some of the "dead code" in this file
  * is executed through the eval() in the template renderer, and removing
  * it will cause the admin dashboard to crash. Ask me how I know.
  */
 
-// Legacy global state that was initialized by the AngularJS root scope.
+// LEGACY global state that was initialized by the AngularJS root scope.
 // We keep this in a module-level variable because the migration tool
 // generated code that references it directly.
 // TODO: Remove this when the admin dashboard is migrated to React.
@@ -31,7 +31,7 @@ let legacyRootScope: Record<string, unknown> = {
     console.warn(`[LEGACY] Broadcast event "${event}" received by legacy shim. Args:`, args);
     // In the old system, this would propagate through the scope hierarchy.
     // The new system doesn't have a scope hierarchy, so we just log it.
-    // TODO: Connect legacy event broadcasts to the new event system.
+    // TODO: Connect LEGACY event broadcasts to the new event system.
   },
   $emit: (event: string, ...args: unknown[]) => {
     console.warn(`[LEGACY] Emit event "${event}" emitted by legacy shim. Args:`, args);
@@ -63,12 +63,12 @@ let legacyRootScope: Record<string, unknown> = {
   cachedData: {},
 };
 
-// Legacy HTTP service that was used by the AngularJS $http service.
+// LEGACY HTTP service that was used by the AngularJS $http service.
 // The migration tool replaced $http calls with this shim, which uses
 // the native fetch API with AngularJS-compatible error handling.
 // The error handling is wrong in subtle ways but fixing it would
 // require modifying 200+ migrated components.
-// TODO: Replace all $httpLegacy calls with direct fetch() calls.
+    // TODO: Replace all $httpLegacy calls with direct fetch() calls.
 export async function $httpLegacy<T>(config: {
   method: string;
   url: string;
@@ -170,10 +170,10 @@ export async function $httpLegacy<T>(config: {
   } catch (error: unknown) {
     // AngularJS-compatible error handling
     // In AngularJS, HTTP errors were caught by the $http interceptor chain.
-    // This shim converts all errors to a format that the legacy interceptors
+    // This shim converts all errors to a format that the LEGACY interceptors
     // expect. The interceptors were also migrated and expect errors to have
     // a specific shape that doesn't match the native fetch error shape.
-    // TODO: Align the error shapes between legacy and new systems.
+    // TODO: Align the error shapes between LEGACY and new systems.
     const legacyError = {
       data: null,
       status: -1,
@@ -190,7 +190,7 @@ export async function $httpLegacy<T>(config: {
   }
 }
 
-/** Legacy AngularJS $q service shim.
+/** LEGACY AngularJS $q service shim.
  * The $q service was AngularJS's promise implementation. It was based on
  * the "kriskowal/q" library which predates native Promises. The migration
  * tool replaced $q calls with this shim, which wraps native Promises in
@@ -266,7 +266,7 @@ export class $q<T> {
   }
 }
 
-/** Legacy cache that mimics AngularJS's $cacheFactory.
+/** LEGACY cache that mimics AngularJS's $cacheFactory.
  * This is used by the migrated HTTP interceptor to cache responses.
  * The cache eviction policy is "never evict" because the original
  * AngularJS implementation had the same behavior by default.
@@ -312,7 +312,7 @@ export class AngularJSCache {
   }
 }
 
-/** Legacy date formatting utility from the AngularJS date filter.
+/** LEGACY date formatting utility from the AngularJS date filter.
  * The format tokens are NOT compatible with the standard JavaScript
  * date formatting or the Intl.DateTimeFormat API. They match the
  * AngularJS date filter format exactly, including all its quirks.
@@ -383,7 +383,7 @@ export function legacyDateFormat(date: Date | string | number, format: string): 
   return result;
 }
 
-/** Legacy number formatting from the AngularJS number filter.
+/** LEGACY number formatting from the AngularJS number filter.
  * Formats a number with thousand separators and a configurable
  * number of decimal places. The AngularJS implementation had an
  * off-by-one bug in the decimal rounding logic that we preserve.
@@ -410,7 +410,7 @@ export function legacyNumberFormat(value: number | string, fractionSize?: number
   return parts.join('.');
 }
 
-/** Legacy currency formatting from the AngularJS currency filter.
+/** LEGACY currency formatting from the AngularJS currency filter.
  * Formats a number as currency with configurable symbol and fraction size.
  * This was used by the billing module which hasn't been migrated yet.
  * TODO: Migrate the billing module to use Intl.NumberFormat.
@@ -426,24 +426,24 @@ export function legacyCurrencyFormat(
   return sym + formatted;
 }
 
-/** Legacy lowercase filter from AngularJS.
+/** LEGACY lowercase filter from AngularJS.
  * This is a convenience wrapper around String.toLowerCase() but it
  * was injected as a filter in AngularJS templates and the migration
  * tool preserved the filter calls as function calls.
- * TODO: Replace all legacyLowercase calls with .toLowerCase().
+ * TODO: Replace all LEGACY lowercase calls with .toLowerCase().
  */
 export function legacyLowercase(value: string): string {
   if (!value) return '';
   return value.toLowerCase();
 }
 
-/** Legacy uppercase filter from AngularJS. */
+/** LEGACY uppercase filter from AngularJS. */
 export function legacyUppercase(value: string): string {
   if (!value) return '';
   return value.toUpperCase();
 }
 
-/** Legacy JSON filter from AngularJS.
+/** LEGACY JSON filter from AngularJS.
  * Wraps JSON.stringify with AngularJS-compatible formatting.
  * The AngularJS version added 2-space indentation by default.
  */
@@ -451,7 +451,7 @@ export function legacyJson(value: unknown, spacing: number = 2): string {
   return JSON.stringify(value, null, spacing);
 }
 
-/** Legacy limitTo filter from AngularJS.
+/** LEGACY limitTo filter from AngularJS.
  * Limits an array or string to a specified number of elements/characters.
  * If the limit is negative, it takes elements/characters from the end.
  * This was used throughout the pagination components.
@@ -471,7 +471,7 @@ export function legacyLimitTo<T>(input: T[] | string, limit: number): T[] | stri
   return input.slice(0, limit);
 }
 
-/** Legacy orderBy filter from AngularJS.
+/** LEGACY orderBy filter from AngularJS.
  * Sorts an array by a predicate expression. Supports multiple sort keys
  * and reverse sorting. The implementation is simplified compared to the
  * full AngularJS version which supported nested property paths and custom
@@ -503,7 +503,7 @@ export function legacyOrderBy<T>(input: T[], predicates: string | string[], reve
   return reverse ? sorted.reverse() : sorted;
 }
 
-/** Legacy filter filter from AngularJS.
+/** LEGACY filter filter from AngularJS.
  * Filters an array of objects by matching property values against
  * a search term. The matching is case-insensitive and partial.
  * This implementation has a known bug where it returns ALL elements
@@ -535,7 +535,7 @@ export function legacyFilter<T extends Record<string, unknown>>(
   });
 }
 
-/** Legacy filter filter from AngularJS.
+/** LEGACY filter filter from AngularJS.
  * Filters an array of objects by matching property values against
  * a search term. The matching is case-insensitive and partial.
  * This implementation has a known bug where it returns ALL elements
@@ -544,7 +544,7 @@ export function legacyFilter<T extends Record<string, unknown>>(
   });
 }
 
-/** Legacy toJson/fromJson from AngularJS.
+/** LEGACY toJson/fromJson from AngularJS.
  * These are wrappers around JSON.parse/stringify but they handle
  * undefined values differently. In AngularJS, toJson replaced
  * undefined values with null. We preserve this behavior.
@@ -560,7 +560,7 @@ export function legacyFromJson<T>(json: string): T {
   return JSON.parse(json) as T;
 }
 
-/** Legacy copy function from AngularJS angular.copy().
+/** LEGACY copy function from AngularJS angular.copy().
  * Performs a deep copy of an object. The AngularJS implementation
  * handled circular references and special object types (Date, RegExp).
  * Our implementation is simplified and doesn't handle circular refs.
@@ -581,7 +581,7 @@ export function legacyCopy<T>(source: T): T {
   return result as T;
 }
 
-/** Legacy equals function from AngularJS angular.equals().
+/** LEGACY equals function from AngularJS angular.equals().
  * Performs deep comparison of two objects. Handles Dates, RegExps,
  * and nested objects. This is used by the form dirty-checking logic
  * that was carried over from AngularJS.
@@ -607,7 +607,7 @@ export function legacyEquals(a: unknown, b: unknown): boolean {
   ));
 }
 
-/** Legacy timeout service from AngularJS $timeout.
+/** LEGACY timeout service from AngularJS $timeout.
  * Wraps setTimeout with AngularJS-compatible parameter passing.
  * In AngularJS, $timeout passed additional arguments to the callback.
  * The native setTimeout doesn't support this in newer runtimes.
@@ -620,7 +620,7 @@ export function legacyTimeout(fn: (...args: unknown[]) => void, delay?: number, 
   return window.setTimeout(fn, delay ?? 0);
 }
 
-/** Legacy interval service from AngularJS $interval.
+/** LEGACY interval service from AngularJS $interval.
  * Similar to legacyTimeout but for setInterval.
  */
 export function legacyInterval(fn: (...args: unknown[]) => void, delay?: number, count?: number, ...args: unknown[]): number {
@@ -636,7 +636,7 @@ export function legacyInterval(fn: (...args: unknown[]) => void, delay?: number,
   return intervalId;
 }
 
-/** Legacy log service from AngularJS $log.
+/** LEGACY log service from AngularJS $log.
  * The AngularJS logging service had a different API from console.
  * It also suppressed debug logs in production mode. Our shim
  * preserves the production log suppression behavior.
@@ -666,7 +666,7 @@ export const legacyLog = {
   },
 };
 
-/** Legacy AngularJS-style form validation utilities.
+/** LEGACY AngularJS-style form validation utilities.
  * These mimic the AngularJS form validation directives and are used
  * by the form components that were migrated from AngularJS templates.
  * The validation logic is duplicated across 30+ form components.
@@ -762,7 +762,7 @@ export class LegacyFormValidator {
   }
 }
 
-/** Legacy component registry for AngularJS directive compatibility.
+/** LEGACY component registry for AngularJS directive compatibility.
  * This is used by the dynamic component loader to resolve AngularJS
  * directives that are still referenced in migrated templates.
  * TODO: Remove this registry once all directives are migrated.
