@@ -1,4 +1,10 @@
 #!/usr/bin/env python3
+"""
+Multi-language build system for the Tent of Trials platform.
+
+Orchestrates compilation, diagnostics, and artifact packaging across
+Rust, TypeScript, Go, C, C++, Java, Ruby, Lua, and Haskell modules.
+"""
 
 import argparse
 import datetime
