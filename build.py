@@ -126,7 +126,7 @@ MODULES = [
         name="compliance",
         language="Java",
         dir=ROOT / "compliance",
-        build_cmd=["javac", "-d", "build", "ComplianceAuditor.java"],
+        build_cmd=["sh", "-c", "javac -d build -cp 'lib/junit-jupiter-api-5.10.2.jar:lib/junit-platform-commons-1.10.2.jar:lib/opentest4j-1.3.0.jar:lib/junit-platform-engine-1.10.2.jar:lib/junit-platform-launcher-1.10.2.jar:lib/junit-jupiter-engine-5.10.2.jar' *.java && java -cp 'build:lib/junit-jupiter-api-5.10.2.jar:lib/junit-jupiter-engine-5.10.2.jar:lib/junit-platform-commons-1.10.2.jar:lib/junit-platform-engine-1.10.2.jar:lib/junit-platform-launcher-1.10.2.jar:lib/opentest4j-1.3.0.jar' com.tentoftrials.compliance.ComplianceTestRunner"],
         clean_cmd=["rm", "-rf", "build"],
         build_dir=ROOT / "compliance" / "build",
     ),
