@@ -1,9 +1,17 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -Wpedantic -std=c2x -O2 -g
+UNAME := $(shell uname -s)
+CFLAGS = -Wall -Werror -Wextra -std=gnu2x -O2 -g
 CFLAGS += -D_FORTIFY_SOURCE=3
 CFLAGS += -fstack-protector-strong
 CFLAGS += -fPIE
+ifdef USE_BUDDY_ALLOCATOR
+CFLAGS += -DUSE_BUDDY_ALLOCATOR
+endif
+ifeq ($(UNAME),Linux)
 LDFLAGS = -pie -z relro -z now
+else
+LDFLAGS =
+endif
 
 SRCDIR = src
 INCDIR = include
@@ -29,7 +37,7 @@ $(BUILDDIR)/%.o: %.c
 -include $(DEPS)
 
 clean:
-	rm -rf $(BUILDDIR) $(TARGET)
+	rm -rf $(BUILDDIR) $(TARGET) test_buddy
 
 distclean: clean
 	rm -rf *.o *.d
@@ -37,7 +45,11 @@ distclean: clean
 test: $(TARGET)
 	./$(TARGET) --sandbox-type seccomp --memory-limit 64 --verbose
 
+test-buddy: build/tests/test_buddy.o build/src/buddy.o
+	$(CC) $(CFLAGS) -I$(INCDIR) $^ -o test_buddy
+	./test_buddy
+
 valgrind: $(TARGET)
 	valgrind --leak-check=full --show-leak-kinds=all ./$(TARGET)
 
-.PHONY: all clean distclean test valgrind
+.PHONY: all clean distclean test test-buddy valgrind

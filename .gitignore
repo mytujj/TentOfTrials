@@ -13,6 +13,7 @@ go/
 
 # C/C++ build artifacts
 frailbox/frailbox
+frailbox/test_buddy
 frailbox/engine/build/
 frailbox/build/
 *.o
