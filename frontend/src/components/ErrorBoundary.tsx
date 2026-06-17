@@ -1,4 +1,4 @@
-import React, { Component, ReactNode, ErrorInfo } from 'react';
+import React, { ReactNode, ErrorInfo, Component } from 'react';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -6,27 +6,26 @@ interface ErrorBoundaryProps {
   onError?: (error: Error, errorInfo: ErrorInfo) => void;
 }
 
-interface ErrorBoundaryState {
-  hasError: boolean;
-  error: Error | null;
-}
-
-export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+// React error boundaries require class component lifecycle methods
+// (getDerivedStateFromError / componentDidCatch) which have no hook
+// equivalent. This internal class handles those requirements while the
+// exported ErrorBoundary is a functional component.
+class ErrorBoundaryInner extends Component<ErrorBoundaryProps, { hasError: boolean; error: Error | null }> {
   constructor(props: ErrorBoundaryProps) {
     super(props);
     this.state = { hasError: false, error: null };
   }
 
-  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+  static getDerivedStateFromError(error: Error) {
     return { hasError: true, error };
   }
 
-  componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
+  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('[ErrorBoundary] Caught:', error, errorInfo);
     this.props.onError?.(error, errorInfo);
   }
 
-  render(): ReactNode {
+  render() {
     if (this.state.hasError) {
       if (this.props.fallback) {
         if (typeof this.props.fallback === 'function') {
@@ -39,6 +38,10 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     return this.props.children;
   }
 }
+
+const ErrorBoundary: React.FC<ErrorBoundaryProps> = (props) => {
+  return <ErrorBoundaryInner {...props} />;
+};
 
 function DefaultFallback({ error }: { error: Error }) {
   return (
@@ -53,3 +56,4 @@ function DefaultFallback({ error }: { error: Error }) {
 }
 
 export default ErrorBoundary;
+export { ErrorBoundary };
